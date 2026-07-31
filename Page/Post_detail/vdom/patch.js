@@ -86,14 +86,14 @@ export function patchChildren(parentDomNode, childrenPatches, newChildVnode) {
         // 여기서는 key값으로 돔 요소를 못찾으면 인덱스로 찾게끔 하고 있음 
         // 이렇게 하는 이유는 p 태그 같은 TEXT 요소는 key 값을 안가지고 있기 때문에 
         let targetDom = childPatch.key != null
-            ? parentDomNode.querySelector(`[data-key="${childPatch.key}"]`)
+            ? parentDomNode.querySelector(`:scope > [data-key="${childPatch.key}"]`)
             : null;
         if (!targetDom) targetDom = parentDomNode.childNodes[childPatch.fromIndex]; // 위에서 못찾으면 index를 통해서 targetDom 넣도록(풀백) 
         if (targetDom) targetDom.remove();
 
     } else if (childPatch.type === 'UPDATE') {
         let targetDom = childPatch.key != null
-        ? parentDomNode.querySelector(`[data-key="${childPatch.key}"]`)
+        ? parentDomNode.querySelector(`:scope > [data-key="${childPatch.key}"]`)
         : null;
         if (!targetDom) targetDom = parentDomNode.childNodes[childPatch.fromIndex]; 
         if (!targetDom) return; 
