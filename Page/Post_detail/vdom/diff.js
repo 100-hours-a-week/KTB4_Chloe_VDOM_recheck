@@ -12,7 +12,7 @@ export function diff(oldVnode,newVnode){
     if(!oldVnode){
         return {
             type : 'CREATE',
-            newVNode
+            newVnode
         }
     }
 

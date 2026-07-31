@@ -68,6 +68,8 @@ function patchProps(domNode, { toSet, toRemove }) {
 }
 
 export function patchChildren(parentDomNode, childrenPatches, newChildVnode) {
+  let needsReorder = false;
+
   childrenPatches.forEach(childPatch => {
     if (childPatch.type === 'CREATE') {
 
@@ -78,6 +80,7 @@ export function patchChildren(parentDomNode, childrenPatches, newChildVnode) {
         // 그런데, 지금 이 댓글 5번은 실제 DOM에 적용된게 아니기 때문에 
         // parentDomNode.children 에서 0번을 찾게 되면 댓글 4번 노드를 찾게 됨 
         parentDomNode.appendChild(newDom);
+        needsReorder = true;
 
     } else if (childPatch.type === 'REMOVE') {
         // 여기서는 key값으로 돔 요소를 못찾으면 인덱스로 찾게끔 하고 있음 
@@ -98,17 +101,20 @@ export function patchChildren(parentDomNode, childrenPatches, newChildVnode) {
         // 진짜 diff 결과는 contentPatch 안에 있음 → 이걸 patch()에 넘겨야 함
         patch(targetDom, childPatch.contentPatch);
 
+        if (childPatch.moved) needsReorder = true;
+
         // 위치 이동은 여기서 개별로 처리하지 않고, 아래 최종 재배치에서 한 번에 처리
         // (개별로 insertBefore 하면 CREATE/다른 UPDATE와 순서가 꼬여서 위치가 어긋남)
     }
   });
 
   // newChildVnode가 없으면(즉 key 기반 재배치가 필요없는 일반 자식들이면) 재배치 스킵
-  if (!newChildVnode) return;
+  if (!newChildVnode || !needsReorder) return;
 
   // 모든 CREATE/REMOVE/UPDATE(내용)가 끝난 뒤,
   // newChildVnode(diff의 새 목표 순서) 그대로 DOM을 재배치
   // 이미 DOM에 붙어있는 노드를 다시 appendChild하면 "복사"가 아니라 "이동"이 되는 성질을 이용
+  // 지금 이 루프는 화면에 보이는 순서가 달라지는 것을 방지 하기 위해서 
   newChildVnode.forEach(vnode => {
     const key = (typeof vnode === 'string' || typeof vnode === 'number')
       ? null // 문자열/숫자 텍스트 노드는 key로 못 찾으므로 스킵 (댓글 li 구조에선 해당 없음)
