@@ -116,8 +116,64 @@ const postId = params.get('postId');
 
 
 //게시글 상세 조회 API 연동
+// TEMP: 더미 데이터 테스트용, 실제 배포 시 제거 필요 (백엔드가 React 버전 기준으로 변경되어 diff/patch 파이프라인 검증을 위해 임시로 더미 데이터를 반환함. 실제 배포 시 아래 dummy 로직을 지우고 request() 호출로 되돌려야 함)
 async function getDetailPost(){
-  return await request(`/posts/${postId}`,'GET')
+  const dummyComments = [
+    {
+      commentId: 1,
+      commenter: '테스터1',
+      commentContent: '더미 댓글 내용입니다 1',
+      commentDateWritten: '2026-07-31T09:00:00',
+      profileImage: null
+    },
+    {
+      commentId: 2,
+      commenter: '테스터2',
+      commentContent: '더미 댓글 내용입니다 2',
+      commentDateWritten: '2026-07-31T09:10:00',
+      profileImage: null
+    },
+    {
+      commentId: 3,
+      commenter: '테스터3',
+      commentContent: '더미 댓글 내용입니다 3',
+      commentDateWritten: '2026-07-31T09:20:00',
+      profileImage: null
+    },
+    {
+      commentId: 4,
+      commenter: '테스터4',
+      commentContent: '더미 댓글 내용입니다 4',
+      commentDateWritten: '2026-07-31T09:30:00',
+      profileImage: null
+    },
+    {
+      commentId: 5,
+      commenter: '테스터5',
+      commentContent: '더미 댓글 내용입니다 5',
+      commentDateWritten: '2026-07-31T09:40:00',
+      profileImage: null
+    }
+  ];
+
+  return {
+    data: {
+      post: {
+        title: '더미 게시글 제목입니다',
+        profileImage: null,
+        writer: '작성자테스터',
+        datewritten: '2026-07-31T08:00:00',
+        content: '더미 게시글 본문 내용입니다.',
+        post_image: null,
+        isOwner: true,
+        view_count: 0,
+        like_count: 0,
+        comment_count: dummyComments.length
+      },
+      is_liked: false,
+      comments: dummyComments
+    }
+  };
 }
 
 // state — 댓글 배열을 명시적으로 관리
@@ -199,8 +255,18 @@ let currentDeleteCommentId = null;
 let currentDeleteItem = null;
 
 //댓글 생성 API 연동
+// TEMP: 더미 데이터 테스트용, 실제 배포 시 제거 필요
 async function createComment(comment_data){
-    return await request(`/posts/${postId}/comment`,'POST',comment_data);
+  return {
+    data: {
+      commentId: Date.now(),
+      commenter: '나',
+      commentContent: comment_data.commentContent,
+      commentDateWritten: new Date().toISOString(),
+      profileImage: null,
+      commentCount: comments.length + 1
+    }
+  };
 }
 
 // 댓글 목록 부분 
@@ -305,14 +371,25 @@ function rerenderComments() {
 
 
 //댓글 수정 API 연동
+// TEMP: 더미 데이터 테스트용, 실제 배포 시 제거 필요
 async function editComment(commentId,comment_data){
-  return await request(`/posts/${postId}/comment/${commentId}`,'PUT',comment_data)
+  return {
+    data: {
+      commentId: Number(commentId),
+      commentContent: comment_data.commentContent
+    }
+  };
 }
 
 //댓글 삭제 API 연동
+// TEMP: 더미 데이터 테스트용, 실제 배포 시 제거 필요
 async function deleteComment(commentId){
-  return await request(`/posts/${postId}/comment/${commentId}`,'DELETE')
-} 
+  return {
+    data: {
+      commentCount: Math.max(comments.length - 1, 0)
+    }
+  };
+}
 
 //댓글 삭제 모달
 commentDeleteCancelBtn.addEventListener('click', function() {
