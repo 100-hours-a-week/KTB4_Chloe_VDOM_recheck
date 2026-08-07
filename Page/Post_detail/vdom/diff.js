@@ -79,6 +79,8 @@ export function diffChildren(oldChildVnode,newChildVnode){
 
     // 1. oldChildren을 key 기준으로 빠르게 찾을 수 있게 Map 생성
     const oldMap = new Map();
+    let lastPlacedIndex = 0; //old index가 계속 증가하고 있는지 확인하기 위한 기준선 -> 지금까지 정상적인 순서로 확인된 old index 중 가장 큰 값을 기억
+
     oldChildVnode.forEach((child, i) => {
         //key를 가져오거나(동적리스트) & index를 key로 사용(정적리스트)
         // child가 문자열/숫자면 props 자체가 없으므로, key는 무조건 index를 씀
@@ -108,9 +110,16 @@ export function diffChildren(oldChildVnode,newChildVnode){
         // old에 있던 key → 내용 비교(재귀 diff)
         const contentPatch = diff(old.vnode, newChild);
 
-        //만약에 old의 index 값이랑, new의 index값이 같아 -> 그러면 위치 변경이 없는거
-        // 근데 index가 다르면 위치 변경을 한거 
-        const moved = old.index !== newIndex;
+        let moved = false;
+
+        if(old.index<lastPlacedIndex){
+            // old index가 lastPlacedIndex보다 작으면, 이미 순서가 뒤로 밀린 상태 → 위치 변경
+            moved = true;
+        } else {
+            // old index가 lastPlacedIndex보다 크거나 같으면, 정상적인 순서 → 위치 변경 아님
+            moved = false;
+            lastPlacedIndex = old.index; // lastPlacedIndex 갱신
+        }
 
         patches.push({
             type: 'UPDATE',
