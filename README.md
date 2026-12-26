@@ -1,8 +1,6 @@
 # Vanilla JS로 구현한 Virtual DOM: 댓글 목록 적용과 재검증
 
 > Virtual DOM 파이프라인(`createElement → render → diff → patch`)을 라이브러리 없이 구현하고, 운동 커뮤니티 서비스(FitMate)의 **댓글 목록**에 적용한 프로젝트
-> 
-> 적용 후 실측에서 VDOM 버전의 DOM mutation이 기존 코드보다 많은 문제 발견. 원인 분석, 수정, 재측정 과정을 정리한 저장소
 
 ## 결과 요약
 
